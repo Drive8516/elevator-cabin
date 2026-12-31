@@ -282,8 +282,8 @@ function steel(p1,p2,w){
 /* 後牆上半部整面鏡子，左右貼齊牆角。倒影畫的是身後關閉的車門、
    兩側貼皮牆、天花板黃光與扶手，讓它看起來是鏡面而不是金屬板。 */
 function drawMirror(){
-  var frame = subQuad(BACK_Q,0,1,0.02,0.50);
-  var inner = subQuad(BACK_Q,0.008,0.992,0.028,0.492);
+  var frame = subQuad(BACK_Q,0,1,0,0.50);
+  var inner = subQuad(BACK_Q,0.008,0.992,0.008,0.492);
   fillQuad(frame,"#596166");
   var x0=inner[0][0], y0=inner[0][1], x1=inner[1][0], y1=inner[2][1];
   var w=x1-x0, h=y1-y0, cx=(x0+x1)/2;
@@ -495,14 +495,14 @@ function drawFloor(){
 /* ---------- 立體感加強：牆角陰影、接縫高光、扶手投影、地板反光 ---------- */
 function drawDepth(){
   /* 後牆左右牆角的接觸陰影，越靠角落越暗 */
-  shade(subQuad(BACK_Q,0,0.10,0,1),[[0,"rgba(10,6,2,.55)"],[1,"rgba(10,6,2,0)"]],true);
-  shade(subQuad(BACK_Q,0.90,1,0,1),[[0,"rgba(10,6,2,0)"],[1,"rgba(10,6,2,.55)"]],true);
-  shade(subQuad(LEFT_Q,0.86,1,0,1),[[0,"rgba(10,6,2,0)"],[1,"rgba(10,6,2,.60)"]],true);
-  shade(subQuad(RIGHT_Q,0,0.14,0,1),[[0,"rgba(10,6,2,.60)"],[1,"rgba(10,6,2,0)"]],true);
+  shade(subQuad(BACK_Q,0,0.10,0,1),[[0,"rgba(10,6,2,.22)"],[1,"rgba(10,6,2,0)"]],true);
+  shade(subQuad(BACK_Q,0.90,1,0,1),[[0,"rgba(10,6,2,0)"],[1,"rgba(10,6,2,.22)"]],true);
+  shade(subQuad(LEFT_Q,0.86,1,0,1),[[0,"rgba(10,6,2,0)"],[1,"rgba(10,6,2,.25)"]],true);
+  shade(subQuad(RIGHT_Q,0,0.14,0,1),[[0,"rgba(10,6,2,.25)"],[1,"rgba(10,6,2,0)"]],true);
   /* 天花板與牆面交界的陰影線 */
-  shade(subQuad(LEFT_Q,0,1,0,0.10),[[0,"rgba(20,12,4,.45)"],[1,"rgba(20,12,4,0)"]],false);
-  shade(subQuad(RIGHT_Q,0,1,0,0.10),[[0,"rgba(20,12,4,.45)"],[1,"rgba(20,12,4,0)"]],false);
-  shade(subQuad(BACK_Q,0,1,0,0.06),[[0,"rgba(20,12,4,.40)"],[1,"rgba(20,12,4,0)"]],false);
+  shade(subQuad(LEFT_Q,0,1,0,0.10),[[0,"rgba(20,12,4,.15)"],[1,"rgba(20,12,4,0)"]],false);
+  shade(subQuad(RIGHT_Q,0,1,0,0.10),[[0,"rgba(20,12,4,.15)"],[1,"rgba(20,12,4,0)"]],false);
+  shade(subQuad(BACK_Q,0,1,0,0.06),[[0,"rgba(20,12,4,.12)"],[1,"rgba(20,12,4,0)"]],false);
   /* 地板與牆面交界陰影，地板近門口反光帶 */
   shade(subQuad(FLOOR_Q,0,1,0,0.22),[[0,"rgba(30,22,12,.42)"],[1,"rgba(30,22,12,0)"]],false);
   var refl=ctx.createLinearGradient(0,1040,0,1240);
@@ -536,7 +536,7 @@ function drawDepth(){
   /* 四周暗角，視線往車廂深處收 */
   var vig=ctx.createRadialGradient(450,470,320,450,530,860);
   vig.addColorStop(0,"rgba(0,0,0,0)");
-  vig.addColorStop(1,"rgba(12,7,2,.42)");
+  vig.addColorStop(1,"rgba(12,7,2,.24)");
   ctx.fillStyle=vig; ctx.fillRect(0,0,900,1240);
 }
 function draw(){
@@ -556,6 +556,8 @@ function draw(){
                 [1,"rgba(16,9,2,.52)"]],true);
   shade(RIGHT_Q,[[0,"rgba(16,9,2,.52)"],[0.55,"rgba(255,200,120,.06)"],
                  [1,"rgba(255,220,160,.30)"]],true);
+  /* 天花板圖梯形四角的透明處，底下先鋪後牆貼皮，不留深色空隙 */
+  textureQuad(tex[state.walls.back], [[225,0],[675,0],[675,BACK_Q[0][1]],[225,BACK_Q[0][1]]]);
   drawCeiling(state.ceil);
   /* 地板：淺色大理石 */
   drawFloor();
