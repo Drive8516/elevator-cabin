@@ -206,7 +206,7 @@ function setGeometry(kind){
   ceilBox={x:0,y:0,w:900,h:Math.round(900*aspect)};
   /* 接合收緊：後牆上緣貼齊天花板圖下緣，側牆往上延伸到畫面頂，
      天花板原圖壓在牆面上方，牆角不再留深色三角空隙 */
-  var backTop=Math.round(ceilBox.h*0.985);
+  var backTop=Math.round(ceilBox.h*0.90);
   CEIL_Q=[[0,0],[900,0],[675,backTop],[225,backTop]];
   var frontTop=Math.round(backTop*0.55);
   LEFT_Q=[[0,frontTop],[225,backTop],[225,1040],[0,1240]];
