@@ -203,11 +203,13 @@ var CEIL_Q, LEFT_Q, RIGHT_Q, BACK_Q, FLOOR_Q, ceilBox={x:40,y:6,w:820,h:380};
 function setGeometry(kind){
   var img=texCeil[kind];
   var aspect=(img&&img.naturalWidth)?img.naturalHeight/img.naturalWidth:0.46;
-  ceilBox={x:40,y:6,w:820,h:Math.round(820*aspect)};
-  var backTop=6+ceilBox.h*0.80, frontTop=6+ceilBox.h*0.52;
-  CEIL_Q=[[40,6],[860,6],[675,backTop],[225,backTop]];
-  LEFT_Q=[[0,frontTop],[225,backTop],[225,1040],[0,1240]];
-  RIGHT_Q=[[675,backTop],[900,frontTop],[900,1240],[675,1040]];
+  ceilBox={x:0,y:0,w:900,h:Math.round(900*aspect)};
+  /* 接合收緊：後牆上緣貼齊天花板圖下緣，側牆往上延伸到畫面頂，
+     天花板原圖壓在牆面上方，牆角不再留深色三角空隙 */
+  var backTop=Math.round(ceilBox.h*0.94);
+  CEIL_Q=[[0,0],[900,0],[675,backTop],[225,backTop]];
+  LEFT_Q=[[0,0],[225,backTop],[225,1040],[0,1240]];
+  RIGHT_Q=[[675,backTop],[900,0],[900,1240],[675,1040]];
   BACK_Q=[[225,backTop],[675,backTop],[675,1040],[225,1040]];
   FLOOR_Q=[[225,1040],[675,1040],[900,1240],[0,1240]];
 }
