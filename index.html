@@ -165,12 +165,19 @@ var CEILS = {
 var state = { ceil:"h2", walls:{left:"ik181", back:"ik181", right:"ik181"}, target:"all" };
 
 /* ---------- 載入牆面紋理 ---------- */
-var tex = {}, loaded = 0, total = Object.keys(WALLS).length;
+var tex = {}, texCeil = {}, loaded = 0,
+    total = Object.keys(WALLS).length + Object.keys(CEILS).length;
 Object.keys(WALLS).forEach(function(k){
   var im = new Image();
   im.onload = function(){ if(++loaded === total) draw(); };
   im.src = WALLS[k].img;
   tex[k] = im;
+});
+Object.keys(CEILS).forEach(function(k){
+  var im = new Image();
+  im.onload = function(){ if(++loaded === total) draw(); };
+  im.src = CEILS[k].img;
+  texCeil[k] = im;
 });
 
 /* ---------- 車廂幾何（站在門口向後看的 10 人車廂透視） ---------- */
@@ -239,107 +246,27 @@ function line(p1,p2,style,w){ ctx.beginPath(); ctx.moveTo(p1[0],p1[1]);
 
 /* ---------- 天花板四款 ---------- */
 function drawCeiling(kind){
-  var glow = ctx.createRadialGradient(450,60,40,450,90,560);
-  glow.addColorStop(0,"rgba(255,238,196,.98)");
-  glow.addColorStop(1,"rgba(255,206,120,.75)");
-  if(kind==="ch5"){
-    fillQuad(CEIL_Q,"#626468");                                  // 銀色框
-    [[0.04,0.30],[0.70,0.96]].forEach(function(p){               // 兩側乳白壓克力
-      fillQuad(subQuad(CEIL_Q,p[0],p[1],0.12,0.88), glow);
-      [0.37,0.62].forEach(function(v){
-        line(bilin(CEIL_Q,p[0],v), bilin(CEIL_Q,p[1],v),"rgba(70,72,76,.8)",3);
-      });
-    });
-    fillQuad(subQuad(CEIL_Q,0.32,0.68,0.10,0.90),"#4e5054");     // 中央球面片
-    [0.30,0.50,0.70].forEach(function(v){                        // 三顆圓燈
-      var pt=bilin(CEIL_Q,0.5,v);
-      ctx.save(); ctx.translate(pt[0],pt[1]); ctx.scale(1,0.42);
-      var lg=ctx.createRadialGradient(0,0,2,0,0,30);
-      lg.addColorStop(0,"rgba(255,252,240,1)"); lg.addColorStop(1,"rgba(255,240,205,.15)");
-      ctx.beginPath(); ctx.arc(0,0,30,0,7); ctx.fillStyle=lg; ctx.fill();
-      ctx.restore();
-    });
-  } else if(kind==="ch12"){
-    fillQuad(CEIL_Q,"#38220f");                                  // 咖啡框
-    fillQuad(subQuad(CEIL_Q,0.18,0.82,0.14,0.88), glow);         // 弧面乳白
-    [0.34,0.44,0.54].forEach(function(v){                        // 弧線飾紋
-      ctx.beginPath();
-      var a=bilin(CEIL_Q,0.24,v), m=bilin(CEIL_Q,0.5,v+0.07), b=bilin(CEIL_Q,0.76,v);
-      ctx.moveTo(a[0],a[1]); ctx.quadraticCurveTo(m[0],m[1],b[0],b[1]);
-      ctx.strokeStyle="rgba(58,36,23,.65)"; ctx.lineWidth=3; ctx.stroke();
-    });
-    [[0.06,0.22],[0.90,0.22],[0.06,0.72],[0.90,0.72]].forEach(function(p){ // 四角小方燈
-      fillQuad(subQuad(CEIL_Q,p[0],p[0]+0.055,p[1],p[1]+0.13),"#ffedb8");
-    });
-  } else if(kind==="ch10"){
-    fillQuad(CEIL_Q,"#c8a878");                                  // 兩側淡梨黃
-    fillQuad(subQuad(CEIL_Q,0.20,0.80,0.08,0.92),"#45464a");     // 騎士灰框
-    fillQuad(subQuad(CEIL_Q,0.24,0.76,0.14,0.86), glow);         // 宣紙壓克力
-    [0.37,0.50,0.63].forEach(function(u){                        // 白色木格柵
-      line(bilin(CEIL_Q,u,0.14), bilin(CEIL_Q,u,0.86),"rgba(240,236,228,.9)",4);
-    });
-    [0.38,0.62].forEach(function(v){
-      line(bilin(CEIL_Q,0.24,v), bilin(CEIL_Q,0.76,v),"rgba(240,236,228,.9)",4);
-    });
-  } else if(kind==="ch18"){
-    fillQuad(CEIL_Q,"#38220f");                                  // 咖啡框
-    fillQuad(subQuad(CEIL_Q,0.16,0.84,0.12,0.90),"#2a1a0c");
-    fillQuad(subQuad(CEIL_Q,0.22,0.78,0.18,0.84), glow);         // 乳白壓克力
-    line(bilin(CEIL_Q,0.5,0.18), bilin(CEIL_Q,0.5,0.84),"rgba(42,26,12,.85)",4);
-    line(bilin(CEIL_Q,0.22,0.84), bilin(CEIL_Q,0.5,0.66),"rgba(42,26,12,.7)",3.5);
-    line(bilin(CEIL_Q,0.78,0.84), bilin(CEIL_Q,0.5,0.66),"rgba(42,26,12,.7)",3.5);
-  } else if(kind==="h2"){
-    fillQuad(CEIL_Q,"#3a2417");                                  // 咖啡框
-    var panels=[[0.035,0.16],[0.185,0.315],[0.34,0.66],[0.685,0.815],[0.84,0.965]];
-    panels.forEach(function(p){
-      fillQuad(subQuad(CEIL_Q,p[0],p[1],0.10,0.90), glow);       // 乳白壓克力透黃光
-      [0.62,0.70,0.78].forEach(function(v){                      // 三條飾線
-        line(bilin(CEIL_Q,p[0]+0.01,v), bilin(CEIL_Q,p[1]-0.01,v),
-             "rgba(58,36,23,.75)", 3);
-      });
-    });
-  } else if(kind==="h4"){
-    fillQuad(CEIL_Q,"#241a12");                                  // 深框
-    fillQuad(subQuad(CEIL_Q,0.10,0.90,0.14,0.88),"#4a3826");
-    fillQuad(subQuad(CEIL_Q,0.16,0.84,0.24,0.80), glow);         // 間接黃光層
-    fillQuad(subQuad(CEIL_Q,0.30,0.70,0.34,0.72),"#17130f");     // 中央流星雨面
-    var seed=7; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
-    for(var i=0;i<130;i++){
-      var p=bilin(CEIL_Q, 0.315+rnd()*0.37, 0.36+rnd()*0.34);
-      ctx.beginPath(); ctx.arc(p[0],p[1], rnd()*2.1+0.7, 0, 7);
-      ctx.fillStyle="rgba(255,226,160,"+(0.45+rnd()*0.55)+")"; ctx.fill();
-    }
-  } else if(kind==="a2"){
-    fillQuad(CEIL_Q,"#191512");                                  // 黑鏡面
-    shade(CEIL_Q,[[0,"rgba(255,205,120,.20)"],[0.5,"rgba(255,255,255,.05)"],
-                  [1,"rgba(0,0,0,.35)"]], false);
-    for(var r=0;r<9;r++) for(var c2=0;c2<26;c2++){               // 孔洞透光
-      var u=0.14+c2*0.029, v=0.22+r*0.07;
-      var pt=bilin(CEIL_Q,u,v);
-      ctx.beginPath(); ctx.arc(pt[0],pt[1],2.4,0,7);
-      ctx.fillStyle="rgba(255,214,140,.85)"; ctx.fill();
-    }
-    [[0.07,0.2],[0.93,0.2],[0.07,0.8],[0.93,0.8]].forEach(function(p){ // 四角崁燈
-      var pt=bilin(CEIL_Q,p[0],p[1]);
-      var g=ctx.createRadialGradient(pt[0],pt[1],1,pt[0],pt[1],34);
-      g.addColorStop(0,"rgba(255,232,175,1)"); g.addColorStop(1,"rgba(255,190,90,0)");
-      ctx.beginPath(); ctx.arc(pt[0],pt[1],34,0,7); ctx.fillStyle=g; ctx.fill();
-    });
-  } else { /* vip01 */
-    fillQuad(CEIL_Q,"#4c3a26");                                  // 古銅框
-    fillQuad(subQuad(CEIL_Q,0.045,0.16,0.10,0.90), glow);        // 兩側乳白壓克力
-    fillQuad(subQuad(CEIL_Q,0.84,0.955,0.10,0.90), glow);
-    fillQuad(subQuad(CEIL_Q,0.185,0.815,0.10,0.90),"#2e2115");   // 格柵底
-    for(var i2=0;i2<=22;i2++){                                   // 格柵條
-      var u2=0.195+i2*(0.61/22);
-      line(bilin(CEIL_Q,u2,0.12), bilin(CEIL_Q,u2,0.88),
-           i2%2?"rgba(214,178,120,.9)":"rgba(140,105,62,.9)", 4);
-    }
-    shade(subQuad(CEIL_Q,0.185,0.815,0.10,0.90),
-          [[0,"rgba(255,205,120,.28)"],[1,"rgba(255,190,90,.05)"]], false);
+  /* 天花板直接用原始型錄圖：裁出天花板本體貼到透視位置，
+     原圖的弧面、凸起、凹槽與燈光光影保留，不自己重畫平面色塊。
+     裁切範圍是各圖中天花板本體的位置（避開灰色背景）。 */
+  var CROP = {
+    ch5:[0.045,0.945,0.185,0.835], ch12:[0.01,0.935,0.205,0.755],
+    ch10:[0.025,0.94,0.08,0.72],   ch18:[0.025,0.965,0.085,0.78],
+    h2:[0.075,0.97,0.11,0.85],     h4:[0.01,0.96,0.02,0.875],
+    a2:[0.025,0.99,0.37,0.985],    vip01:[0.01,0.975,0.21,0.79]
+  };
+  var img = texCeil[kind], c = CROP[kind] || [0,1,0,1];
+  fillQuad(CEIL_Q,"#241a10");
+  if(img && img.complete && img.naturalWidth){
+    textureRegion(img, CEIL_Q, c[0], c[1], c[2], c[3]);
   }
-  /* 天花板邊緣黃光暈 */
-  shade(CEIL_Q,[[0,"rgba(255,196,96,.10)"],[1,"rgba(0,0,0,.18)"]], false);
+  /* 黃光氛圍疊在原圖上，不蓋掉起伏光影 */
+  var glow = ctx.createRadialGradient(450,40,30,450,90,620);
+  glow.addColorStop(0,"rgba(255,222,150,.30)");
+  glow.addColorStop(0.55,"rgba(255,205,120,.10)");
+  glow.addColorStop(1,"rgba(30,18,6,.22)");
+  fillQuad(CEIL_Q,glow);
+  shade(CEIL_Q,[[0,"rgba(255,210,130,.08)"],[1,"rgba(0,0,0,.30)"]], false);
 }
 
 /* ---------- 後牆鏡子 / 扶手 / 飾條 ---------- */
