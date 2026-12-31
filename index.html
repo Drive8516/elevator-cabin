@@ -208,8 +208,9 @@ function setGeometry(kind){
      天花板原圖壓在牆面上方，牆角不再留深色三角空隙 */
   var backTop=Math.round(ceilBox.h*0.985);
   CEIL_Q=[[0,0],[900,0],[675,backTop],[225,backTop]];
-  LEFT_Q=[[0,0],[225,backTop],[225,1040],[0,1240]];
-  RIGHT_Q=[[675,backTop],[900,0],[900,1240],[675,1040]];
+  var frontTop=Math.round(backTop*0.55);
+  LEFT_Q=[[0,frontTop],[225,backTop],[225,1040],[0,1240]];
+  RIGHT_Q=[[675,backTop],[900,frontTop],[900,1240],[675,1040]];
   BACK_Q=[[225,backTop],[675,backTop],[675,1040],[225,1040]];
   FLOOR_Q=[[225,1040],[675,1040],[900,1240],[0,1240]];
 }
@@ -556,9 +557,18 @@ function draw(){
                 [1,"rgba(16,9,2,.52)"]],true);
   shade(RIGHT_Q,[[0,"rgba(16,9,2,.52)"],[0.55,"rgba(255,200,120,.06)"],
                  [1,"rgba(255,220,160,.30)"]],true);
-  /* 天花板圖梯形四角的透明處，底下先鋪後牆貼皮，不留深色空隙 */
-  textureQuad(tex[state.walls.back], [[225,0],[675,0],[675,BACK_Q[0][1]],[225,BACK_Q[0][1]]]);
+  /* 吊頂邊框：天花板原圖嵌在整片邊框裡，邊框下緣與牆面、鏡子齊平接合，
+     四角不再是空隙，而是邊框本身 */
+  var surG=ctx.createLinearGradient(0,0,0,BACK_Q[0][1]);
+  surG.addColorStop(0,"#2b1d11"); surG.addColorStop(0.7,"#3a2817"); surG.addColorStop(1,"#241708");
+  ctx.fillStyle=surG; ctx.fillRect(0,0,900,BACK_Q[0][1]);
+  var surGlow=ctx.createRadialGradient(450,20,40,450,80,640);
+  surGlow.addColorStop(0,"rgba(255,214,140,.28)"); surGlow.addColorStop(1,"rgba(255,200,110,0)");
+  ctx.fillStyle=surGlow; ctx.fillRect(0,0,900,BACK_Q[0][1]);
   drawCeiling(state.ceil);
+  /* 邊框下緣飾條，與鏡子上緣、側牆頂邊同一條線 */
+  ctx.fillStyle="#8a6a3c"; ctx.fillRect(0,BACK_Q[0][1]-3,900,3);
+  ctx.fillStyle="rgba(255,230,180,.55)"; ctx.fillRect(0,BACK_Q[0][1]-3,900,1);
   /* 地板：淺色大理石 */
   drawFloor();
   drawFittings();
